@@ -1,10 +1,10 @@
 sample,specification,order_name,caused,causing,test_statistic,p_value,df,decision_5pct
-full,level_rate,order_y_pi_r,y_growth,inflation,7.702926646743267,0.17338579480511138,5,Do not reject H0
-full,level_rate,order_y_pi_r,y_growth,rate_3m,9.327887198245016,0.09667912805571684,5,Do not reject H0
-full,level_rate,order_y_pi_r,y_growth,all other variables,15.19170422600849,0.12522740865666196,10,Do not reject H0
-full,level_rate,order_y_pi_r,inflation,y_growth,6.492719434202654,0.2611811754398369,5,Do not reject H0
-full,level_rate,order_y_pi_r,inflation,rate_3m,12.580143452222169,0.02764759233562143,5,Reject H0
-full,level_rate,order_y_pi_r,inflation,all other variables,20.979053734016553,0.02124009973102121,10,Reject H0
-full,level_rate,order_y_pi_r,rate_3m,y_growth,27.037982408635493,5.607911418729695e-05,5,Reject H0
-full,level_rate,order_y_pi_r,rate_3m,inflation,8.76472758236698,0.11882444607133788,5,Do not reject H0
-full,level_rate,order_y_pi_r,rate_3m,all other variables,34.411834691204035,0.00015725171674466646,10,Reject H0
+full,level_rate,order_y_pi_r,y_growth,inflation,7.702926646743345,0.17338579480510657,5,Do not reject H0
+full,level_rate,order_y_pi_r,y_growth,rate_3m,9.327887198245094,0.09667912805571406,5,Do not reject H0
+full,level_rate,order_y_pi_r,y_growth,all other variables,15.191704226008657,0.12522740865665638,10,Do not reject H0
+full,level_rate,order_y_pi_r,inflation,y_growth,6.492719434202653,0.2611811754398373,5,Do not reject H0
+full,level_rate,order_y_pi_r,inflation,rate_3m,12.580143452222318,0.027647592335619777,5,Reject H0
+full,level_rate,order_y_pi_r,inflation,all other variables,20.979053734016688,0.02124009973102026,10,Reject H0
+full,level_rate,order_y_pi_r,rate_3m,y_growth,27.03798240863528,5.607911418730234e-05,5,Reject H0
+full,level_rate,order_y_pi_r,rate_3m,inflation,8.764727582366884,0.11882444607134202,5,Do not reject H0
+full,level_rate,order_y_pi_r,rate_3m,all other variables,34.4118346912037,0.00015725171674468684,10,Reject H0

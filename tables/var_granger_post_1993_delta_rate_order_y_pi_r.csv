@@ -1,10 +1,10 @@
 sample,specification,order_name,caused,causing,test_statistic,p_value,df,decision_5pct
-post_1993,delta_rate,order_y_pi_r,y_growth,inflation,0.0022728499081069438,0.9619757242603089,1,Do not reject H0
-post_1993,delta_rate,order_y_pi_r,y_growth,d_rate_3m,1.020008078599099,0.3125170928886587,1,Do not reject H0
-post_1993,delta_rate,order_y_pi_r,y_growth,all other variables,1.0912841061501621,0.579469613628931,2,Do not reject H0
+post_1993,delta_rate,order_y_pi_r,y_growth,inflation,0.002272849908107124,0.9619757242603073,1,Do not reject H0
+post_1993,delta_rate,order_y_pi_r,y_growth,d_rate_3m,1.020008078599098,0.312517092888659,1,Do not reject H0
+post_1993,delta_rate,order_y_pi_r,y_growth,all other variables,1.0912841061501617,0.5794696136289312,2,Do not reject H0
 post_1993,delta_rate,order_y_pi_r,inflation,y_growth,2.8550664690611303,0.09108647461719327,1,Do not reject H0
-post_1993,delta_rate,order_y_pi_r,inflation,d_rate_3m,11.38305332315537,0.0007411718587758329,1,Reject H0
-post_1993,delta_rate,order_y_pi_r,inflation,all other variables,16.45492189422452,0.0002672139399710562,2,Reject H0
-post_1993,delta_rate,order_y_pi_r,d_rate_3m,y_growth,0.12618857970013506,0.7224170525325515,1,Do not reject H0
-post_1993,delta_rate,order_y_pi_r,d_rate_3m,inflation,0.0007769751455339893,0.977762426921309,1,Do not reject H0
-post_1993,delta_rate,order_y_pi_r,d_rate_3m,all other variables,0.12822491821996948,0.9378995182545974,2,Do not reject H0
+post_1993,delta_rate,order_y_pi_r,inflation,d_rate_3m,11.38305332315536,0.000741171858775837,1,Reject H0
+post_1993,delta_rate,order_y_pi_r,inflation,all other variables,16.45492189422451,0.00026721393997105767,2,Reject H0
+post_1993,delta_rate,order_y_pi_r,d_rate_3m,y_growth,0.12618857970013111,0.7224170525325557,1,Do not reject H0
+post_1993,delta_rate,order_y_pi_r,d_rate_3m,inflation,0.0007769751455337906,0.9777624269213118,1,Do not reject H0
+post_1993,delta_rate,order_y_pi_r,d_rate_3m,all other variables,0.1282249182199652,0.9378995182545994,2,Do not reject H0

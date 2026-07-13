@@ -1,10 +1,10 @@
 sample,specification,order_name,caused,causing,test_statistic,p_value,df,decision_5pct
-post_1993,level_rate,order_y_pi_r,y_growth,inflation,0.5327344039980675,0.7661577411872332,2,Do not reject H0
-post_1993,level_rate,order_y_pi_r,y_growth,rate_3m,1.8744556335706632,0.3917122296622636,2,Do not reject H0
-post_1993,level_rate,order_y_pi_r,y_growth,all other variables,2.336667639373209,0.6741013745119805,4,Do not reject H0
-post_1993,level_rate,order_y_pi_r,inflation,y_growth,3.2526883490123595,0.19664716936124674,2,Do not reject H0
-post_1993,level_rate,order_y_pi_r,inflation,rate_3m,10.583628641473162,0.005032621182618445,2,Reject H0
-post_1993,level_rate,order_y_pi_r,inflation,all other variables,15.929803116167015,0.00311481838510309,4,Reject H0
-post_1993,level_rate,order_y_pi_r,rate_3m,y_growth,2.035544530381563,0.3613991455188587,2,Do not reject H0
-post_1993,level_rate,order_y_pi_r,rate_3m,inflation,0.07199277751919682,0.9646437770374138,2,Do not reject H0
-post_1993,level_rate,order_y_pi_r,rate_3m,all other variables,2.181054486051579,0.7024992541567951,4,Do not reject H0
+post_1993,level_rate,order_y_pi_r,y_growth,inflation,0.5327344039980685,0.7661577411872329,2,Do not reject H0
+post_1993,level_rate,order_y_pi_r,y_growth,rate_3m,1.8744556335706923,0.3917122296622579,2,Do not reject H0
+post_1993,level_rate,order_y_pi_r,y_growth,all other variables,2.3366676393732404,0.6741013745119748,4,Do not reject H0
+post_1993,level_rate,order_y_pi_r,inflation,y_growth,3.2526883490123613,0.19664716936124657,2,Do not reject H0
+post_1993,level_rate,order_y_pi_r,inflation,rate_3m,10.583628641473403,0.005032621182617838,2,Reject H0
+post_1993,level_rate,order_y_pi_r,inflation,all other variables,15.929803116167424,0.003114818385102526,4,Reject H0
+post_1993,level_rate,order_y_pi_r,rate_3m,y_growth,2.035544530381394,0.3613991455188891,2,Do not reject H0
+post_1993,level_rate,order_y_pi_r,rate_3m,inflation,0.07199277751922487,0.9646437770374003,2,Do not reject H0
+post_1993,level_rate,order_y_pi_r,rate_3m,all other variables,2.1810544860514813,0.7024992541568131,4,Do not reject H0

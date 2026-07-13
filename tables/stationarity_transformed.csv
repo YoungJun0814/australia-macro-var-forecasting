@@ -1,17 +1,17 @@
 series,transformation,test,specification,statistic,p_value,used_lag,n_obs,critical_1pct,critical_5pct,critical_10pct,decision_5pct,conclusion_5pct
-Real GDP growth,400 * diff(log real GDP),ADF,constant,-11.676692650399938,1.781152059913611e-21,1,226,-3.4596204846395824,-2.8744153028455948,-2.5736320761218576,Reject unit-root H0,stationary
-Real GDP growth,400 * diff(log real GDP),ADF,constant + trend,-6.506781665120666,1.7831042448486658e-07,7,220,-4.000520408996994,-3.4306373191209616,-3.138885924117205,Reject unit-root H0,stationary
+Real GDP growth,400 * diff(log real GDP),ADF,constant,-11.676692650399938,1.7811520599136106e-21,1,226,-3.4596204846395824,-2.8744153028455948,-2.5736320761218576,Reject unit-root H0,stationary
+Real GDP growth,400 * diff(log real GDP),ADF,constant + trend,-6.506781665120659,1.783104244848718e-07,7,220,-4.000520408996994,-3.4306373191209616,-3.138885924117205,Reject unit-root H0,stationary
 Real GDP growth,400 * diff(log real GDP),KPSS,constant,0.29420852136579706,0.1,1,228,0.739,0.463,0.347,Do not reject stationarity H0,stationary evidence
-Real GDP growth,400 * diff(log real GDP),KPSS,constant + trend,0.0628255389156132,0.1,2,228,0.216,0.146,0.119,Do not reject stationarity H0,stationary evidence
-Inflation,400 * diff(log GDP deflator),ADF,constant,-2.889264559999671,0.04661070113022447,4,223,-3.460018927623594,-2.8745897386146817,-2.57372514086348,Reject unit-root H0,stationary
-Inflation,400 * diff(log GDP deflator),ADF,constant + trend,-3.7732259990902355,0.017965837198067845,4,223,-3.9999506167815206,-3.4303636888103926,-3.138725564735756,Reject unit-root H0,stationary
+Real GDP growth,400 * diff(log real GDP),KPSS,constant + trend,0.06282553891561321,0.1,2,228,0.216,0.146,0.119,Do not reject stationarity H0,stationary evidence
+Inflation,400 * diff(log GDP deflator),ADF,constant,-2.889264559999666,0.04661070113022501,4,223,-3.460018927623594,-2.8745897386146817,-2.57372514086348,Reject unit-root H0,stationary
+Inflation,400 * diff(log GDP deflator),ADF,constant + trend,-3.773225999090236,0.017965837198067804,4,223,-3.9999506167815206,-3.4303636888103926,-3.138725564735756,Reject unit-root H0,stationary
 Inflation,400 * diff(log GDP deflator),KPSS,constant,1.21823642838177,0.01,8,228,0.739,0.463,0.347,Reject stationarity H0,non-stationary evidence
-Inflation,400 * diff(log GDP deflator),KPSS,constant + trend,0.19564542260131426,0.01763296652450715,8,228,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence
-3-month rate level,rate level sensitivity,ADF,constant,-1.070826957831696,0.7265644910245966,12,216,-3.4609922013325267,-2.875015740963014,-2.5739524288408777,Do not reject unit-root H0,non-stationary
-3-month rate level,rate level sensitivity,ADF,constant + trend,-2.3531054350105096,0.40482779967779364,12,216,-4.001305122770125,-3.431014101183445,-3.139106717487807,Do not reject unit-root H0,non-stationary
+Inflation,400 * diff(log GDP deflator),KPSS,constant + trend,0.19564542260131362,0.01763296652450739,8,228,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence
+3-month rate level,rate level sensitivity,ADF,constant,-1.070826957831697,0.7265644910245963,12,216,-3.4609922013325267,-2.875015740963014,-2.5739524288408777,Do not reject unit-root H0,non-stationary
+3-month rate level,rate level sensitivity,ADF,constant + trend,-2.353105435010513,0.4048277996777916,12,216,-4.001305122770125,-3.431014101183445,-3.139106717487807,Do not reject unit-root H0,non-stationary
 3-month rate level,rate level sensitivity,KPSS,constant,1.3401641515205978,0.01,9,229,0.739,0.463,0.347,Reject stationarity H0,non-stationary evidence
-3-month rate level,rate level sensitivity,KPSS,constant + trend,0.26357378991022457,0.01,9,229,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence
-Change in 3-month rate,first difference,ADF,constant,-6.798050477223845,2.274174740261107e-09,10,217,-3.460849270544952,-2.87495318813585,-2.5739190539191745,Reject unit-root H0,stationary
-Change in 3-month rate,first difference,ADF,constant + trend,-6.840925173309542,3.2259763480630065e-08,10,217,-4.001106191590529,-3.430918590472811,-3.1390507503586944,Reject unit-root H0,stationary
+3-month rate level,rate level sensitivity,KPSS,constant + trend,0.26357378991022756,0.01,9,229,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence
+Change in 3-month rate,first difference,ADF,constant,-6.7980504772238355,2.2741747402612553e-09,10,217,-3.460849270544952,-2.87495318813585,-2.5739190539191745,Reject unit-root H0,stationary
+Change in 3-month rate,first difference,ADF,constant + trend,-6.840925173309473,3.225976348064159e-08,10,217,-4.001106191590529,-3.430918590472811,-3.1390507503586944,Reject unit-root H0,stationary
 Change in 3-month rate,first difference,KPSS,constant,0.07325949912331522,0.1,1,228,0.739,0.463,0.347,Do not reject stationarity H0,stationary evidence
-Change in 3-month rate,first difference,KPSS,constant + trend,0.0494118326987197,0.1,1,228,0.216,0.146,0.119,Do not reject stationarity H0,stationary evidence
+Change in 3-month rate,first difference,KPSS,constant + trend,0.04941183269871961,0.1,1,228,0.216,0.146,0.119,Do not reject stationarity H0,stationary evidence

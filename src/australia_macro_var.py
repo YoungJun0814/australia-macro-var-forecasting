@@ -30,13 +30,13 @@ warnings.simplefilter("ignore", ConvergenceWarning)
 warnings.simplefilter("ignore", RuntimeWarning)
 
 
-BASE_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = BASE_DIR if BASE_DIR.name == "TSA_project_outputs" else BASE_DIR / "TSA_project_outputs"
-FIG_DIR = OUTPUT_DIR / "figures"
-TABLE_DIR = OUTPUT_DIR / "tables"
-DATA_DIR = OUTPUT_DIR / "data"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FIG_DIR = PROJECT_ROOT / "figures"
+TABLE_DIR = PROJECT_ROOT / "tables"
+DATA_DIR = PROJECT_ROOT / "data"
+REPORT_DIR = PROJECT_ROOT / "reports"
 
-for directory in [OUTPUT_DIR, FIG_DIR, TABLE_DIR, DATA_DIR]:
+for directory in [FIG_DIR, TABLE_DIR, DATA_DIR, REPORT_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
 
@@ -55,13 +55,13 @@ FRED_SERIES = {
         "fred_id": "NGDPDSAIXAUQ",
         "label": "GDP deflator",
         "source": "https://fred.stlouisfed.org/series/NGDPDSAIXAUQ",
-        "unit": "Index 2015=100",
+        "unit": "Index, seasonally adjusted",
     },
     "rate_3m": {
         "fred_id": "IR3TIB01AUQ156N",
         "label": "3-month interbank rate",
         "source": "https://fred.stlouisfed.org/series/IR3TIB01AUQ156N",
-        "unit": "Percent per annum",
+        "unit": "Percent, not seasonally adjusted",
     },
 }
 
@@ -111,6 +111,21 @@ def _float(value) -> float | None:
         return val
     except Exception:
         return None
+
+
+def make_paths_portable(value):
+    if isinstance(value, dict):
+        return {key: make_paths_portable(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [make_paths_portable(item) for item in value]
+    if isinstance(value, str):
+        path = Path(value)
+        if path.is_absolute():
+            try:
+                return path.resolve().relative_to(PROJECT_ROOT).as_posix()
+            except ValueError:
+                return value
+    return value
 
 
 def save_table(df: pd.DataFrame, name: str, index: bool = False) -> Path:
@@ -355,6 +370,10 @@ def smoothing_analysis(raw: pd.DataFrame, test_n: int = 20) -> tuple[pd.DataFram
             ).fit(optimized=True),
         ),
     ]
+
+    forecasts["Naive last value"] = pd.Series(train.iloc[-1], index=test.index, dtype=float)
+    fitted_values["Naive last value"] = train.shift(1)
+    fitted_models["Naive last value"] = None
 
     for name, runner in model_runs:
         try:
@@ -739,25 +758,47 @@ def recursive_forecast_comparison(transformed: pd.DataFrame, test_n: int = 20) -
         var_pred = float(var_res.forecast(train[preferred_order].values[-chosen_lag:], steps=1)[0][1])
         ar_res = AutoReg(train["y_growth"], lags=4, old_names=False).fit()
         ar_pred = float(ar_res.forecast(1).iloc[0])
+        naive_pred = float(train["y_growth"].iloc[-1])
+        mean_pred = float(train["y_growth"].mean())
         rows.append(
             {
                 "Date": forecast_date,
                 "actual_y_growth": actual,
                 "VAR_forecast": var_pred,
                 "AR4_forecast": ar_pred,
+                "naive_forecast": naive_pred,
+                "historical_mean_forecast": mean_pred,
                 "VAR_error": actual - var_pred,
                 "AR4_error": actual - ar_pred,
+                "naive_error": actual - naive_pred,
+                "historical_mean_error": actual - mean_pred,
             }
         )
     fc_df = pd.DataFrame(rows).set_index("Date")
+    mase_scale = float(initial_train["y_growth"].diff().abs().dropna().mean())
     metrics_rows = []
-    for model, pred_col in [("VAR", "VAR_forecast"), ("AR(4)", "AR4_forecast")]:
-        row = forecast_metrics(fc_df["actual_y_growth"], fc_df[pred_col], include_mape=False)
-        row["model"] = model
-        metrics_rows.append(row)
-    metrics_df = pd.DataFrame(metrics_rows)[["model", "rmse", "mae", "mean_error", "n_forecasts"]]
-    save_table(fc_df.reset_index(), "forecast_var_vs_ar4")
-    save_table(metrics_df, "forecast_var_vs_ar4_metrics")
+    model_columns = {
+        "VAR": "VAR_forecast",
+        "AR(4)": "AR4_forecast",
+        "Naive last value": "naive_forecast",
+        "Historical mean": "historical_mean_forecast",
+    }
+    evaluation_windows = {
+        "Full holdout (2020Q2-2025Q1)": fc_df,
+        "Stability window (2022Q1-2025Q1)": fc_df.loc["2022-01-01":],
+    }
+    for window_name, window_df in evaluation_windows.items():
+        for model, pred_col in model_columns.items():
+            row = forecast_metrics(window_df["actual_y_growth"], window_df[pred_col], include_mape=False)
+            row["model"] = model
+            row["evaluation_window"] = window_name
+            row["mase"] = row["mae"] / mase_scale if mase_scale > 0 else np.nan
+            metrics_rows.append(row)
+    metrics_df = pd.DataFrame(metrics_rows)[
+        ["evaluation_window", "model", "rmse", "mae", "mase", "mean_error", "n_forecasts"]
+    ]
+    save_table(fc_df.reset_index(), "forecast_model_predictions")
+    save_table(metrics_df, "forecast_model_metrics")
 
     fig, ax = plt.subplots(figsize=(9.5, 5.2), dpi=180)
     plot_data = pd.concat(
@@ -766,6 +807,7 @@ def recursive_forecast_comparison(transformed: pd.DataFrame, test_n: int = 20) -
             fc_df["actual_y_growth"].rename("actual"),
             fc_df["VAR_forecast"].rename("VAR"),
             fc_df["AR4_forecast"].rename("AR(4)"),
+            fc_df["naive_forecast"].rename("Naive last value"),
         ],
         axis=1,
     )
@@ -773,10 +815,11 @@ def recursive_forecast_comparison(transformed: pd.DataFrame, test_n: int = 20) -
     fc_df["actual_y_growth"].plot(ax=ax, color="#222222", linewidth=1.8, label="Actual")
     fc_df["VAR_forecast"].plot(ax=ax, color="#1f77b4", linewidth=1.4, linestyle="--", label="VAR")
     fc_df["AR4_forecast"].plot(ax=ax, color="#d62728", linewidth=1.4, linestyle="--", label="AR(4)")
+    fc_df["naive_forecast"].plot(ax=ax, color="#2ca02c", linewidth=1.1, linestyle=":", label="Naive last value")
     setup_plot(ax, "Recursive one-step forecasts of real GDP growth", "Annualized percent")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    path = FIG_DIR / "figure_06_forecast_var_vs_ar4.png"
+    path = FIG_DIR / "figure_06_forecast_comparison.png"
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
     return metrics_df, fc_df, str(path)
@@ -998,19 +1041,28 @@ def cointegration_analysis(raw: pd.DataFrame) -> tuple[dict, dict[str, str]]:
 
 
 def make_report_markdown(results: dict) -> Path:
-    report_path = OUTPUT_DIR / "Son_TSA_project_report_draft.md"
+    report_path = REPORT_DIR / "analysis_summary.md"
     smoothing_best = min(results["smoothing_metrics"], key=lambda row: row["oos_rmse"])
-    forecast_metrics = results["forecast_metrics"]
+    forecast_metrics = [
+        row for row in results["forecast_metrics"]
+        if row["evaluation_window"] == "Full holdout (2020Q2-2025Q1)"
+    ]
+    stability_metrics = [
+        row for row in results["forecast_metrics"]
+        if row["evaluation_window"] == "Stability window (2022Q1-2025Q1)"
+    ]
     var_rmse = next(row["rmse"] for row in forecast_metrics if row["model"] == "VAR")
     ar_rmse = next(row["rmse"] for row in forecast_metrics if row["model"] == "AR(4)")
+    stable_var_rmse = next(row["rmse"] for row in stability_metrics if row["model"] == "VAR")
+    stable_ar_rmse = next(row["rmse"] for row in stability_metrics if row["model"] == "AR(4)")
     cointegration = results["cointegration"]["conclusion"]
     main_spec = results["var"]["specifications"]["full_delta_rate"]
     main_lag = main_spec["chosen_lag"]
 
     lines = [
-        "# Son_TSA_project: Australia",
+        "# Australian Macroeconomic VAR and Forecasting",
         "",
-        f"Student: {STUDENT}",
+        f"Author: {STUDENT}",
         f"Download date: {DOWNLOAD_DATE}",
         "",
         "## Executive Summary",
@@ -1024,15 +1076,16 @@ def make_report_markdown(results: dict) -> Path:
         f"The preferred full-sample stationary VAR uses `Delta r_t` and lag {main_lag}. A level-rate `r_t` VAR is also estimated as a sensitivity check.",
         f"The smoothing comparison selects {smoothing_best['model']} as the best model by out-of-sample RMSE for the last 20 quarters.",
         f"In the recursive forecast comparison, VAR RMSE is {var_rmse:.3f} and AR(4) RMSE is {ar_rmse:.3f}; the performance difference is modest.",
+        f"The full holdout begins with the COVID-19 contraction. In the 2022Q1-2025Q1 stability window, VAR RMSE is {stable_var_rmse:.3f} and AR(4) RMSE is {stable_ar_rmse:.3f}; this sensitivity result is descriptive and uses only 13 forecasts.",
         f"Cointegration conclusion: {cointegration}",
         "",
-        "## Required Assignment Sections",
+        "## Analysis Coverage",
         "",
         "1. Stationarity analysis is implemented with ADF and KPSS tests for raw and transformed variables.",
-        "2. Smoothing analysis compares SES, Holt, and Holt-Winters on real GDP.",
+        "2. Smoothing analysis compares SES, Holt, Holt-Winters, and a naive last-value benchmark on real GDP.",
         "3. VAR ordering and recursive identification are discussed for both required orderings.",
         "4. VAR estimation includes Granger causality, IRFs, and FEVD for both orderings and both interest-rate specifications.",
-        "5. Forecasting compares the selected VAR with AR(4) for real GDP growth.",
+        "5. Forecasting compares the selected VAR with AR(4), naive last-value, and historical-mean benchmarks for real GDP growth.",
         "6. Cointegration between raw price index and real GDP is tested with Engle-Granger and Johansen methods.",
         "7. VECM is conditional: it is not estimated unless cointegration is robust.",
         "",
@@ -1044,7 +1097,7 @@ def make_report_markdown(results: dict) -> Path:
         ),
         "",
         (
-            "The assignment denotes the monetary-policy variable as `r_t`. In the full sample, the short-term rate level is not stationary, "
+            "The original course specification denotes the monetary-policy variable as `r_t`. In the full sample, the short-term rate level is not stationary, "
             "so the preferred stationary VAR uses `Delta r_t`. The level `r_t` model is reported as sensitivity evidence."
         ),
     ]
@@ -1115,12 +1168,15 @@ def run_quality_review(results: dict) -> pd.DataFrame:
         add("VECM condition", "CHECK", "Cointegration appears robust; estimate and interpret VECM.")
 
     forecast_metrics = pd.DataFrame(results["forecast_metrics"])
-    if {"VAR", "AR(4)"}.issubset(set(forecast_metrics["model"])):
-        add("Forecast comparison", "PASS", "VAR and AR(4) forecasts are computed on the same recursive test window.")
+    required_forecasts = {"VAR", "AR(4)", "Naive last value", "Historical mean"}
+    if required_forecasts.issubset(set(forecast_metrics["model"])):
+        add("Forecast comparison", "PASS", "All models use the same expanding-window forecast origins.")
+    else:
+        add("Forecast comparison", "CHECK", "One or more forecast benchmarks are missing.")
 
     smoothing_models = {row["model"] for row in results["smoothing_metrics"]}
-    if {"SES", "Holt", "Holt-Winters additive"}.issubset(smoothing_models):
-        add("Smoothing methods", "PASS", "SES, Holt, and Holt-Winters are all estimated.")
+    if {"SES", "Holt", "Holt-Winters additive", "Naive last value"}.issubset(smoothing_models):
+        add("Smoothing methods", "PASS", "Smoothing models and the naive benchmark are all estimated.")
     else:
         add("Smoothing methods", "CHECK", "One smoothing model failed; discuss in report if still unresolved.")
 
@@ -1166,7 +1222,7 @@ def main() -> None:
     figure_paths.update(var_figures)
     ordering_results = ordering_comparison(var_results)
     forecast_metrics, forecast_df, forecast_figure = recursive_forecast_comparison(transformed)
-    figure_paths["forecast_var_vs_ar4"] = forecast_figure
+    figure_paths["forecast_model_comparison"] = forecast_figure
     cointegration_results, cointegration_figures = cointegration_analysis(raw)
     figure_paths.update(cointegration_figures)
 
@@ -1206,8 +1262,8 @@ def main() -> None:
     results["quality_review"] = review_df.to_dict(orient="records")
     results["report_markdown"] = str(make_report_markdown(results))
 
-    results_path = OUTPUT_DIR / "Son_TSA_project_results.json"
-    results_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    results_path = REPORT_DIR / "analysis_results.json"
+    results_path.write_text(json.dumps(make_paths_portable(results), indent=2), encoding="utf-8")
     print(f"Saved results to {results_path}")
     print(f"Saved tables to {TABLE_DIR}")
     print(f"Saved figures to {FIG_DIR}")

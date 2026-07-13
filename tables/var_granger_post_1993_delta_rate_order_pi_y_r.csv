@@ -1,10 +1,10 @@
 sample,specification,order_name,caused,causing,test_statistic,p_value,df,decision_5pct
-post_1993,delta_rate,order_pi_y_r,inflation,y_growth,2.8550664690611076,0.09108647461719485,1,Do not reject H0
-post_1993,delta_rate,order_pi_y_r,inflation,d_rate_3m,11.383053323155364,0.0007411718587758361,1,Reject H0
-post_1993,delta_rate,order_pi_y_r,inflation,all other variables,16.454921894224487,0.00026721393997106055,2,Reject H0
-post_1993,delta_rate,order_pi_y_r,y_growth,inflation,0.0022728499081067807,0.9619757242603102,1,Do not reject H0
-post_1993,delta_rate,order_pi_y_r,y_growth,d_rate_3m,1.020008078599102,0.312517092888658,1,Do not reject H0
-post_1993,delta_rate,order_pi_y_r,y_growth,all other variables,1.091284106150164,0.5794696136289306,2,Do not reject H0
-post_1993,delta_rate,order_pi_y_r,d_rate_3m,inflation,0.0007769751455342847,0.9777624269213048,1,Do not reject H0
-post_1993,delta_rate,order_pi_y_r,d_rate_3m,y_growth,0.12618857970013722,0.7224170525325493,1,Do not reject H0
-post_1993,delta_rate,order_pi_y_r,d_rate_3m,all other variables,0.12822491821997214,0.9378995182545962,2,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,inflation,y_growth,2.8550664690611027,0.09108647461719477,1,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,inflation,d_rate_3m,11.383053323155352,0.0007411718587758399,1,Reject H0
+post_1993,delta_rate,order_pi_y_r,inflation,all other variables,16.454921894224462,0.0002672139399710638,2,Reject H0
+post_1993,delta_rate,order_pi_y_r,y_growth,inflation,0.002272849908106931,0.961975724260309,1,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,y_growth,d_rate_3m,1.0200080785991001,0.3125170928886584,1,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,y_growth,all other variables,1.0912841061501632,0.5794696136289308,2,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,d_rate_3m,inflation,0.0007769751455341443,0.9777624269213068,1,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,d_rate_3m,y_growth,0.12618857970013925,0.7224170525325471,1,Do not reject H0
+post_1993,delta_rate,order_pi_y_r,d_rate_3m,all other variables,0.12822491821997395,0.9378995182545953,2,Do not reject H0

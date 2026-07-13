@@ -1,2 +1,2 @@
 scale,dependent,regressor,const,beta,r_squared,residual_adf_statistic_no_const,residual_adf_p_value_no_const,residual_adf_lag,inference_note
-Raw levels (assignment specification),gdp_deflator,real_gdp,-10.638768688710249,0.00022143612087612921,0.9689126728446589,-2.712881802922013,0.006487706929180734,11,Use Engle-Granger critical values and p-values above for cointegration inference.
+Raw levels (assignment specification),gdp_deflator,real_gdp,-10.638768688710252,0.0002214361208761292,0.968912672844659,-2.712881802922012,0.006487706929180771,11,Use Engle-Granger critical values and p-values above for cointegration inference.

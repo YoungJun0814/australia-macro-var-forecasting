@@ -4,5 +4,5 @@ Inflation stationarity,CAUTION,Full-sample ADF and KPSS conflict; report post-19
 Preferred VAR stability,PASS,Preferred full-sample Delta-rate VAR(6) is stable.
 Preferred VAR residual autocorrelation,PASS,No strong residual autocorrelation warning in preferred order.
 VECM condition,PASS,"Cointegration is not robust, so VECM should not be estimated."
-Forecast comparison,PASS,VAR and AR(4) forecasts are computed on the same recursive test window.
-Smoothing methods,PASS,"SES, Holt, and Holt-Winters are all estimated."
+Forecast comparison,PASS,All models use the same expanding-window forecast origins.
+Smoothing methods,PASS,Smoothing models and the naive benchmark are all estimated.
