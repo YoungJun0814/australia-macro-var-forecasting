@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Local submission and duplicate build artifacts
+Son_TSA_project.pdf
+Son_TSA_project.xlsx
+Son_TSA_project_data.xlsx
+Son_TSA_project_report.pdf
+Son_TSA_project_results.json
+Son_TSA_project_code.py
+Son_TSA_project_100_point_implementation_plan.md
+Son_TSA_project_data.xlsx.inspect.ndjson
+build_Son_TSA_project_workbook.mjs
+Son_TSA_project_report_builder.py
+
+# Local render inspections
+report_render_check/
+workbook_render_check/
+workbook_review_render/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

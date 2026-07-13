@@ -1,0 +1,10 @@
+sample,specification,order_name,caused,causing,test_statistic,p_value,df,decision_5pct
+post_1984,delta_rate,order_pi_y_r,inflation,y_growth,4.856083097437954,0.02754881193791912,1,Reject H0
+post_1984,delta_rate,order_pi_y_r,inflation,d_rate_3m,4.159113676913801,0.04141106819190609,1,Reject H0
+post_1984,delta_rate,order_pi_y_r,inflation,all other variables,10.849699916482326,0.004405727155270186,2,Reject H0
+post_1984,delta_rate,order_pi_y_r,y_growth,inflation,0.02172141252727078,0.8828306231335402,1,Do not reject H0
+post_1984,delta_rate,order_pi_y_r,y_growth,d_rate_3m,0.9050245089968679,0.3414380186816052,1,Do not reject H0
+post_1984,delta_rate,order_pi_y_r,y_growth,all other variables,1.032878547205048,0.5966412463518942,2,Do not reject H0
+post_1984,delta_rate,order_pi_y_r,d_rate_3m,inflation,1.3603122556249252,0.24348337230334105,1,Do not reject H0
+post_1984,delta_rate,order_pi_y_r,d_rate_3m,y_growth,0.3316699444283058,0.5646774149252135,1,Do not reject H0
+post_1984,delta_rate,order_pi_y_r,d_rate_3m,all other variables,1.669025327319286,0.43408597576519803,2,Do not reject H0

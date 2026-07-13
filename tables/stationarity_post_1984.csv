@@ -1,0 +1,7 @@
+series,transformation,test,specification,statistic,p_value,used_lag,n_obs,critical_1pct,critical_5pct,critical_10pct,decision_5pct,conclusion_5pct
+Real GDP growth,400 * diff(log real GDP),ADF,constant,-5.00789145405485,2.1408737646564814e-05,4,160,-3.4718957209472654,-2.8797795410156253,-2.5764947265625,Reject unit-root H0,stationary
+Real GDP growth,400 * diff(log real GDP),KPSS,constant,0.42159874071656983,0.06784537038078886,7,165,0.739,0.463,0.347,Do not reject stationarity H0,stationary evidence
+Inflation,400 * diff(log GDP deflator),ADF,constant,-6.009647443246321,1.584689940039387e-07,1,163,-3.471118535474365,-2.8794405060097024,-2.576313761526591,Reject unit-root H0,stationary
+Inflation,400 * diff(log GDP deflator),KPSS,constant,0.2550936307035449,0.1,6,165,0.739,0.463,0.347,Do not reject stationarity H0,stationary evidence
+Change in 3-month rate,first difference,ADF,constant,-2.8726942339854706,0.048616673923021964,14,150,-3.474714913481481,-2.881008708148148,-2.5771508444444446,Reject unit-root H0,stationary
+Change in 3-month rate,first difference,KPSS,constant,0.06118499038811139,0.1,6,165,0.739,0.463,0.347,Do not reject stationarity H0,stationary evidence

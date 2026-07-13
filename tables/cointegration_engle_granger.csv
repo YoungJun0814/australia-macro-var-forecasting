@@ -1,0 +1,9 @@
+scale,dependent,regressor,trend,statistic,p_value,critical_1pct,critical_5pct,critical_10pct,decision_5pct
+Raw levels (assignment specification),gdp_deflator,real_gdp,constant,-2.712881802922011,0.19497985301308357,-3.9451195975684827,-3.363059936134195,-3.0631040781779006,Do not reject no-cointegration H0
+Raw levels (assignment specification),gdp_deflator,real_gdp,constant + trend,-3.2352081156873473,0.17302419343337005,-4.396019942289935,-3.822515421668206,-3.5275123696225017,Do not reject no-cointegration H0
+Raw levels (assignment specification),real_gdp,gdp_deflator,constant,-2.6180675361865227,0.22961446274666208,-3.9451195975684827,-3.363059936134195,-3.0631040781779006,Do not reject no-cointegration H0
+Raw levels (assignment specification),real_gdp,gdp_deflator,constant + trend,-1.6253627412869,0.8939111966812368,-4.396019942289935,-3.822515421668206,-3.5275123696225017,Do not reject no-cointegration H0
+Log levels (robustness check),log_gdp_deflator,log_real_gdp,constant,-2.1222367232001456,0.4647501208357929,-3.9451195975684827,-3.363059936134195,-3.0631040781779006,Do not reject no-cointegration H0
+Log levels (robustness check),log_gdp_deflator,log_real_gdp,constant + trend,-2.0933936679326814,0.7309607920057839,-4.396019942289935,-3.822515421668206,-3.5275123696225017,Do not reject no-cointegration H0
+Log levels (robustness check),log_real_gdp,log_gdp_deflator,constant,-1.4296525288748372,0.7871685735494476,-3.9451195975684827,-3.363059936134195,-3.0631040781779006,Do not reject no-cointegration H0
+Log levels (robustness check),log_real_gdp,log_gdp_deflator,constant + trend,-2.7703134431673067,0.37371893733982264,-4.396019942289935,-3.822515421668206,-3.5275123696225017,Do not reject no-cointegration H0

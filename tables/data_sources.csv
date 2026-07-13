@@ -1,0 +1,4 @@
+variable,label,fred_id,unit,source,start,end,observations
+real_gdp,Real GDP,NGDPRSAXDCAUQ,"Millions of Domestic Currency, seasonally adjusted",https://fred.stlouisfed.org/series/NGDPRSAXDCAUQ,1968-01-01,2025-01-01,229
+gdp_deflator,GDP deflator,NGDPDSAIXAUQ,Index 2015=100,https://fred.stlouisfed.org/series/NGDPDSAIXAUQ,1968-01-01,2025-01-01,229
+rate_3m,3-month interbank rate,IR3TIB01AUQ156N,Percent per annum,https://fred.stlouisfed.org/series/IR3TIB01AUQ156N,1968-01-01,2025-01-01,229

@@ -1,0 +1,13 @@
+series,transformation,test,specification,statistic,p_value,used_lag,n_obs,critical_1pct,critical_5pct,critical_10pct,decision_5pct,conclusion_5pct
+Real GDP level,raw level,ADF,constant,3.23707306488086,1.0,6,222,-3.460154163751041,-2.874648939216792,-2.5737567259151044,Do not reject unit-root H0,non-stationary
+Real GDP level,raw level,ADF,constant + trend,-1.3074790319089258,0.8860669168959835,6,222,-4.000138811415506,-3.430454069218963,-3.1387785328059983,Do not reject unit-root H0,non-stationary
+Real GDP level,raw level,KPSS,constant,2.3426757129190876,0.01,9,229,0.739,0.463,0.347,Reject stationarity H0,non-stationary evidence
+Real GDP level,raw level,KPSS,constant + trend,0.5851383657745174,0.01,9,229,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence
+GDP deflator level,raw level,ADF,constant,2.1825857790103447,0.9988678682282863,1,227,-3.4594900381360034,-2.8743581895178485,-2.573601605503697,Do not reject unit-root H0,non-stationary
+GDP deflator level,raw level,ADF,constant + trend,-0.643411884854302,0.9766128655818882,1,227,-3.999214656236089,-3.4300102058154156,-3.1385183923675672,Do not reject unit-root H0,non-stationary
+GDP deflator level,raw level,KPSS,constant,2.3572827014788564,0.01,9,229,0.739,0.463,0.347,Reject stationarity H0,non-stationary evidence
+GDP deflator level,raw level,KPSS,constant + trend,0.19054297751893962,0.01954638343039764,9,229,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence
+3-month rate level,raw level,ADF,constant,-1.070826957831696,0.7265644910245966,12,216,-3.4609922013325267,-2.875015740963014,-2.5739524288408777,Do not reject unit-root H0,non-stationary
+3-month rate level,raw level,ADF,constant + trend,-2.3531054350105096,0.40482779967779364,12,216,-4.001305122770125,-3.431014101183445,-3.139106717487807,Do not reject unit-root H0,non-stationary
+3-month rate level,raw level,KPSS,constant,1.3401641515205978,0.01,9,229,0.739,0.463,0.347,Reject stationarity H0,non-stationary evidence
+3-month rate level,raw level,KPSS,constant + trend,0.26357378991022457,0.01,9,229,0.216,0.146,0.119,Reject stationarity H0,non-stationary evidence

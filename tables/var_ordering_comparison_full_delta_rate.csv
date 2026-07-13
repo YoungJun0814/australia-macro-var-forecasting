@@ -1,0 +1,25 @@
+statistic,relationship,order_pi_y_drate,order_y_pi_drate,interpretation
+Pairwise Granger p-value,y_growth -> inflation,0.32695208455405544,0.3269520845540536,Invariant to ordering because the reduced-form lag structure is only permuted.
+Pairwise Granger p-value,d_rate_3m -> inflation,0.004196414311406924,0.004196414311406787,Invariant to ordering because the reduced-form lag structure is only permuted.
+Pairwise Granger p-value,inflation -> y_growth,0.5704545520707773,0.5704545520707744,Invariant to ordering because the reduced-form lag structure is only permuted.
+Pairwise Granger p-value,d_rate_3m -> y_growth,0.016820714138750196,0.016820714138750484,Invariant to ordering because the reduced-form lag structure is only permuted.
+Pairwise Granger p-value,inflation -> d_rate_3m,0.43489594487724326,0.43489594487724914,Invariant to ordering because the reduced-form lag structure is only permuted.
+Pairwise Granger p-value,y_growth -> d_rate_3m,0.00019347971173514322,0.00019347971173514785,Invariant to ordering because the reduced-form lag structure is only permuted.
+FEVD share at 4 quarters,inflation shock -> inflation,0.9187239519077045,0.9115503097856616,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 4 quarters,y_growth shock -> inflation,0.020004737931387913,0.027178380053430342,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 4 quarters,d_rate_3m shock -> inflation,0.06127131016090777,0.06127131016090802,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 4 quarters,inflation shock -> y_growth,0.04718598719342772,0.020603217137405743,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 4 quarters,y_growth shock -> y_growth,0.9283797370264394,0.9549625070824616,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 4 quarters,d_rate_3m shock -> y_growth,0.024434275780132752,0.02443427578013268,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 8 quarters,inflation shock -> inflation,0.9033799635245865,0.9066604185077534,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 8 quarters,y_growth shock -> inflation,0.031207273886026697,0.027926818902858936,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 8 quarters,d_rate_3m shock -> inflation,0.06541276258938722,0.06541276258938755,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 8 quarters,inflation shock -> y_growth,0.05024854350540869,0.023738827713522592,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 8 quarters,y_growth shock -> y_growth,0.9000792026562632,0.9265889184481498,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 8 quarters,d_rate_3m shock -> y_growth,0.049672253838328,0.049672253838327886,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 20 quarters,inflation shock -> inflation,0.9075805807130717,0.9160452238943786,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 20 quarters,y_growth shock -> inflation,0.03356066470669493,0.02509602152538728,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 20 quarters,d_rate_3m shock -> inflation,0.058858754580233374,0.05885875458023373,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 20 quarters,inflation shock -> y_growth,0.05088610094299228,0.025005918939147168,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 20 quarters,y_growth shock -> y_growth,0.8936773389946872,0.9195575209985328,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
+FEVD share at 20 quarters,d_rate_3m shock -> y_growth,0.055436560062320325,0.05543656006232018,Ordering-sensitive orthogonal decomposition; compare the two shares directly.
