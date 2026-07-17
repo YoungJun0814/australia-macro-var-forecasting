@@ -33,6 +33,7 @@ A reproducible time-series econometrics project on Australian real GDP growth, i
 - The COVID-19 contraction dominates squared forecast errors in the full holdout. VAR and AR(4) therefore perform similarly, and the historical-mean benchmark has the lowest RMSE.
 - From 2022Q1 onward, VAR modestly improves on AR(4), but the 13-observation window is too small to support a statistical-superiority claim.
 - Pairwise Granger tests find predictive content from rate changes to both inflation and output growth, and from output growth to rate changes. These are predictive relationships, not structural causal effects.
+- At a 20-quarter horizon under the preferred recursive ordering, own shocks explain 90.8% of inflation, 89.4% of GDP-growth, and 85.6% of rate-change forecast-error variance; these shares remain ordering-dependent.
 - Engle-Granger and BIC-selected Johansen tests do not provide robust raw-level cointegration evidence, so a VECM is deliberately not estimated.
 
 ## Forecast Performance
@@ -150,6 +151,18 @@ The smoother post-1984 and post-1993 responses show why a single 1968-2025 regim
 The level-rate model preserves the assignment's $r_t$ specification as a sensitivity check. It is not preferred because the rate level is non-stationary over the full sample and its residual-whiteness result is borderline.
 
 </details>
+
+### Forecast Error Variance Decomposition
+
+The preferred full-sample ordering is inflation, GDP growth, and the rate change. At the 20-quarter horizon, the orthogonalized FEVD is:
+
+| Response | Inflation shock | GDP-growth shock | Rate-change shock |
+|---|---:|---:|---:|
+| Inflation | **90.8%** | 3.4% | 5.9% |
+| GDP growth | 5.1% | **89.4%** | 5.5% |
+| Rate change | 3.4% | 11.0% | **85.6%** |
+
+Most forecast uncertainty remains attributable to each variable's own innovation. The largest cross-variable share is the 11.0% contribution of GDP-growth shocks to rate-change uncertainty. As with the orthogonalized IRFs, these are reduced-form, ordering-dependent decompositions rather than structural causal estimates. Full horizon-by-horizon results are available in [`tables/var_fevd_full_delta_rate_order_pi_y_r.csv`](tables/var_fevd_full_delta_rate_order_pi_y_r.csv).
 
 ## Cointegration and the VECM Decision
 
