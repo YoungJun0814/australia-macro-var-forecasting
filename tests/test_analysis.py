@@ -14,7 +14,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from australia_macro_var import (  # noqa: E402
     FRED_SERIES,
+    diebold_mariano_test,
     forecast_metrics,
+    holm_adjust_pvalues,
     transform_data,
 )
 
@@ -49,6 +51,34 @@ def test_forecast_metrics_match_manual_errors() -> None:
     assert metrics["n_forecasts"] == 3
 
 
+def test_diebold_mariano_test_detects_lower_loss_and_is_symmetric() -> None:
+    actual = pd.Series(np.zeros(12))
+    forecast_a = pd.Series([0.2, 0.4, 0.5, 0.7, 0.9, 1.0, 1.2, 1.3, 1.5, 1.7, 1.8, 2.0])
+    forecast_b = pd.Series([0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4, 0.5, 0.5, 0.6, 0.6])
+
+    result = diebold_mariano_test(actual, forecast_a, forecast_b, loss="squared_error")
+    reversed_result = diebold_mariano_test(
+        actual, forecast_b, forecast_a, loss="squared_error"
+    )
+
+    assert result["mean_loss_differential"] > 0
+    assert result["dm_statistic"] > 0
+    assert result["p_value"] < 0.05
+    assert reversed_result["dm_statistic"] == pytest.approx(-result["dm_statistic"])
+    assert reversed_result["p_value"] == pytest.approx(result["p_value"])
+    assert result["n_forecasts"] == 12
+
+
+def test_holm_adjustment_is_monotone_and_never_reduces_pvalues() -> None:
+    raw = np.array([0.01, 0.04, 0.03, 0.20])
+
+    adjusted = holm_adjust_pvalues(raw)
+
+    assert np.all(adjusted >= raw)
+    assert np.all((0 <= adjusted) & (adjusted <= 1))
+    assert adjusted[np.argmin(raw)] == pytest.approx(0.04)
+
+
 def test_source_catalog_uses_expected_australian_series() -> None:
     assert {item["fred_id"] for item in FRED_SERIES.values()} == {
         "NGDPRSAXDCAUQ",
@@ -69,6 +99,14 @@ def test_committed_forecast_outputs_include_strict_benchmarks() -> None:
     assert set(metrics["evaluation_window"]) == expected_windows
     assert {"rmse", "mae", "mase", "mean_error", "n_forecasts"}.issubset(metrics.columns)
     assert metrics.groupby("evaluation_window")["model"].nunique().eq(4).all()
+
+    dm_tests = pd.read_csv(PROJECT_ROOT / "tables" / "forecast_dm_tests.csv")
+    assert len(dm_tests) == 24
+    assert set(dm_tests["loss"]) == {"squared_error", "absolute_error"}
+    assert set(dm_tests["evaluation_window"]) == expected_windows
+    assert dm_tests["p_value"].between(0, 1).all()
+    assert dm_tests["p_value_holm"].between(0, 1).all()
+    assert (dm_tests["p_value_holm"] >= dm_tests["p_value"]).all()
 
 
 def test_results_document_stationarity_and_cointegration_caveats() -> None:

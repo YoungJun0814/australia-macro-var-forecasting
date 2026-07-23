@@ -22,6 +22,7 @@ build_Son_TSA_project_workbook.mjs
 Son_TSA_project_report_builder.py
 
 # Local render inspections
+tmp/
 report_render_check/
 reports/.rendered/
 workbook_render_check/
