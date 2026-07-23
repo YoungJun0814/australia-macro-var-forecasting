@@ -522,9 +522,26 @@ def build_report() -> None:
             fc_show[col] = fc_show[col].map(lambda x: fmt(x, 3))
         fc_show.columns = ["Model", "RMSE", "MAE", "MASE", "Mean error", "N"]
         add_titled_table(story, table_title, fc_show, styles, col_widths=[3.8 * cm, 2.1 * cm, 2.1 * cm, 2.1 * cm, 2.5 * cm, 1.2 * cm])
+    dm_tests = pd.read_csv(TABLE_DIR / "forecast_dm_tests.csv")
+    dm_show = dm_tests[
+        dm_tests["evaluation_window"].eq("Full holdout (2020Q2-2025Q1)")
+        & dm_tests["loss"].eq("squared_error")
+        & dm_tests["model_a"].eq("VAR")
+    ][["model_b", "dm_statistic", "p_value", "p_value_holm", "lower_point_loss"]].copy()
+    for col in ["dm_statistic", "p_value", "p_value_holm"]:
+        dm_show[col] = dm_show[col].map(lambda x: fmt(x, 3))
+    dm_show.columns = ["Comparator", "DM statistic", "Raw p", "Holm p", "Lower point loss"]
+    add_titled_table(
+        story,
+        "Table 13c. VAR pairwise Diebold-Mariano tests, full holdout and squared-error loss.",
+        dm_show,
+        styles,
+        col_widths=[3.8 * cm, 2.5 * cm, 2.0 * cm, 2.0 * cm, 3.5 * cm],
+    )
+    dm_significant = int((dm_tests["p_value_holm"] < 0.05).sum())
     story.append(
         p(
-            "The full holdout starts in 2020Q2 and is dominated by the COVID-19 contraction and rebound. AR(4) has a slightly lower full-window RMSE than VAR, while VAR has lower MAE. VAR modestly improves on AR(4) in the 2022Q1-2025Q1 stability window, but the historical-mean benchmark has the lowest RMSE in both windows. The evidence therefore does not establish a forecasting advantage for the multivariate model. The 13-forecast stability result is descriptive; no statistical-superiority claim is made.",
+            f"The full holdout starts in 2020Q2 and is dominated by the COVID-19 contraction and rebound. AR(4) has a slightly lower full-window RMSE than VAR, while VAR has lower MAE. VAR modestly improves on AR(4) in the 2022Q1-2025Q1 stability window, but the historical-mean benchmark has the lowest RMSE in both windows. Across all 24 pairwise comparisons covering both windows and both loss functions, {dm_significant} remain significant at 5% after Holm correction. The tests therefore do not establish a forecasting advantage for the multivariate model. With only 20 and 13 forecasts, however, non-rejection should not be interpreted as proof of equal predictive accuracy.",
             styles,
         )
     )

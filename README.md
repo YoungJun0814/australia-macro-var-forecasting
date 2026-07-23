@@ -31,7 +31,7 @@ A reproducible time-series econometrics project on Australian real GDP growth, i
 - The full-sample rate level is non-stationary. A level-rate VAR is retained as sensitivity evidence, while the stationary rate-change model is preferred.
 - Additive Holt-Winters narrowly produces the lowest 20-quarter real-GDP-level RMSE, although its advantage over Holt is small.
 - The COVID-19 contraction dominates squared forecast errors in the full holdout. VAR and AR(4) therefore perform similarly, and the historical-mean benchmark has the lowest RMSE.
-- From 2022Q1 onward, VAR modestly improves on AR(4), but the 13-observation window is too small to support a statistical-superiority claim.
+- Across 24 pairwise Diebold-Mariano tests, no loss difference remains significant at 5% after Holm correction. This does not prove equal accuracy because the 20- and 13-forecast windows have limited power.
 - Pairwise Granger tests find predictive content from rate changes to both inflation and output growth, and from output growth to rate changes. These are predictive relationships, not structural causal effects.
 - At a 20-quarter horizon under the preferred recursive ordering, own shocks explain 90.8% of inflation, 89.4% of GDP-growth, and 85.6% of rate-change forecast-error variance; these shares remain ordering-dependent.
 - Engle-Granger and BIC-selected Johansen tests do not provide robust raw-level cointegration evidence, so a VECM is deliberately not estimated.
@@ -42,7 +42,7 @@ A reproducible time-series econometrics project on Australian real GDP growth, i
 
 *Expanding-window forecasts share the same forecast origins. The 2020 contraction and rebound explain much of the full-sample RMSE.*
 
-Machine-readable results are available in [`tables/forecast_model_metrics.csv`](tables/forecast_model_metrics.csv).
+Machine-readable point metrics are available in [`tables/forecast_model_metrics.csv`](tables/forecast_model_metrics.csv); forecast-accuracy tests are in [`tables/forecast_dm_tests.csv`](tables/forecast_dm_tests.csv).
 
 | Window | Model | RMSE | MAE | MASE |
 |---|---|---:|---:|---:|
@@ -55,7 +55,7 @@ Machine-readable results are available in [`tables/forecast_model_metrics.csv`](
 | 2022Q1-2025Q1 | AR(4) | 2.115 | 1.981 | 0.527 |
 | 2022Q1-2025Q1 | Naive last value | 3.088 | 1.538 | 0.409 |
 
-The result is intentionally conservative: the VAR does not beat every simple benchmark, and point metrics over a short, disruption-heavy holdout do not establish model superiority.
+The Diebold-Mariano tests compare every model pair under squared and absolute loss in both windows. Holm correction is applied separately within each window-loss family (six pairwise tests). None of the 24 adjusted p-values is below 0.05. The result is intentionally conservative: the VAR does not beat every simple benchmark, and non-rejection in these short, disruption-heavy windows is not evidence that the models are equivalent.
 
 ## Data and Transformations
 
@@ -246,7 +246,7 @@ python -m pytest -q
 - Full-sample inflation receives mixed ADF/KPSS evidence, so post-1984 and post-1993 estimates are treated as robustness checks.
 - FRED observations can be revised, so a fresh run may not exactly match the committed report.
 - The holdout starts during the COVID-19 disruption, and the post-2022 comparison is a small descriptive sensitivity window.
-- Forecast comparisons use point metrics and do not establish statistically significant superiority.
+- Forecast comparisons include Diebold-Mariano tests with Holm correction; short holdouts limit power, so non-rejection does not establish equal accuracy.
 
 ## License
 

@@ -5,4 +5,6 @@ Preferred VAR stability,PASS,Preferred full-sample Delta-rate VAR(6) is stable.
 Preferred VAR residual autocorrelation,PASS,No strong residual autocorrelation warning in preferred order.
 VECM condition,PASS,"Cointegration is not robust, so VECM should not be estimated."
 Forecast comparison,PASS,All models use the same expanding-window forecast origins.
+Forecast accuracy inference,PASS,All 24 pairwise Diebold-Mariano comparisons have valid raw and Holm-adjusted p-values.
+Forecast test power,CAUTION,The shortest Diebold-Mariano window has fewer than 30 forecasts; non-rejection is not evidence of equivalent accuracy.
 Smoothing methods,PASS,Smoothing models and the naive benchmark are all estimated.

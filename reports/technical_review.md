@@ -28,6 +28,8 @@
 - The same 20 forecast origins are used for VAR, AR(4), naive last-value, and historical-mean models.
 - The full holdout begins in 2020Q2, so pandemic contraction and rebound observations dominate RMSE.
 - A 2022Q1-2025Q1 stability window is reported separately, but its 13 observations are descriptive rather than a new model-selection sample.
+- Pairwise Diebold-Mariano tests use squared and absolute loss, a small-sample correction, and Holm adjustment within each window-loss family.
+- No adjusted p-value is below 0.05. Because the windows contain only 20 and 13 forecasts, non-rejection is not evidence of equivalent predictive accuracy.
 - The historical-mean benchmark has the lowest RMSE in both windows. The project therefore makes no claim that VAR is the best forecasting model.
 
 ## Cointegration and VECM
@@ -42,4 +44,4 @@
 - The observational VAR does not establish structural causal effects.
 - FRED observations are revised over time, so exact numerical replication requires a dated data vintage.
 - The long sample spans major monetary-policy and inflation regimes.
-- Point forecast metrics over 20 observations do not support formal superiority claims.
+- Forecast-accuracy tests over 20 and 13 observations have limited power and do not support formal superiority or equivalence claims.

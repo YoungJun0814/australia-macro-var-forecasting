@@ -5,6 +5,7 @@ import math
 import warnings
 from dataclasses import dataclass
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 from typing import Iterable
 
@@ -16,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy.stats import t as student_t
 from statsmodels.graphics.tsaplots import plot_acf
 from statsmodels.tsa.api import VAR
 from statsmodels.tsa.ar_model import AutoReg
@@ -346,6 +348,147 @@ def forecast_metrics(actual: pd.Series, pred: pd.Series, include_mape: bool = Tr
         denom = aligned["actual"].replace(0, np.nan)
         row["mape_pct"] = float(np.nanmean(np.abs(err / denom)) * 100)
     return row
+
+
+def diebold_mariano_test(
+    actual: pd.Series,
+    forecast_a: pd.Series,
+    forecast_b: pd.Series,
+    loss: str = "squared_error",
+    horizon: int = 1,
+) -> dict[str, float | int | str]:
+    aligned = pd.concat(
+        [
+            pd.Series(actual, name="actual"),
+            pd.Series(forecast_a, name="forecast_a"),
+            pd.Series(forecast_b, name="forecast_b"),
+        ],
+        axis=1,
+    ).dropna()
+    n_obs = len(aligned)
+    if horizon < 1:
+        raise ValueError("horizon must be at least 1.")
+    if n_obs <= horizon + 1:
+        raise ValueError("The Diebold-Mariano test needs more observations than horizon + 1.")
+
+    error_a = aligned["actual"] - aligned["forecast_a"]
+    error_b = aligned["actual"] - aligned["forecast_b"]
+    if loss == "squared_error":
+        loss_a = error_a.pow(2)
+        loss_b = error_b.pow(2)
+    elif loss == "absolute_error":
+        loss_a = error_a.abs()
+        loss_b = error_b.abs()
+    else:
+        raise ValueError("loss must be 'squared_error' or 'absolute_error'.")
+
+    differential = (loss_a - loss_b).to_numpy(dtype=float)
+    mean_differential = float(differential.mean())
+    centered = differential - mean_differential
+    long_run_variance = float(np.dot(centered, centered) / n_obs)
+    for lag in range(1, horizon):
+        covariance = float(np.dot(centered[lag:], centered[:-lag]) / n_obs)
+        long_run_variance += 2.0 * covariance
+    if long_run_variance <= 0:
+        raise ValueError("The loss differential has zero or negative long-run variance.")
+
+    dm_statistic = mean_differential / math.sqrt(long_run_variance / n_obs)
+    small_sample_factor = math.sqrt(
+        (n_obs + 1 - 2 * horizon + (horizon * (horizon - 1) / n_obs)) / n_obs
+    )
+    dm_statistic *= small_sample_factor
+    p_value = float(2 * student_t.sf(abs(dm_statistic), df=n_obs - 1))
+
+    return {
+        "loss": loss,
+        "horizon": horizon,
+        "n_forecasts": n_obs,
+        "mean_loss_a": float(loss_a.mean()),
+        "mean_loss_b": float(loss_b.mean()),
+        "mean_loss_differential": mean_differential,
+        "dm_statistic": float(dm_statistic),
+        "p_value": p_value,
+    }
+
+
+def holm_adjust_pvalues(p_values: Iterable[float]) -> np.ndarray:
+    values = np.asarray(list(p_values), dtype=float)
+    if values.ndim != 1 or len(values) == 0:
+        raise ValueError("p_values must contain at least one value.")
+    if np.any((values < 0) | (values > 1) | ~np.isfinite(values)):
+        raise ValueError("p_values must be finite and between 0 and 1.")
+
+    order = np.argsort(values)
+    adjusted_sorted = np.empty(len(values), dtype=float)
+    running_max = 0.0
+    for rank, index in enumerate(order):
+        candidate = min(1.0, (len(values) - rank) * values[index])
+        running_max = max(running_max, candidate)
+        adjusted_sorted[rank] = running_max
+
+    adjusted = np.empty(len(values), dtype=float)
+    adjusted[order] = adjusted_sorted
+    return adjusted
+
+
+def forecast_comparison_tests(
+    model_columns: dict[str, str],
+    evaluation_windows: dict[str, pd.DataFrame],
+) -> pd.DataFrame:
+    rows: list[dict[str, object]] = []
+    for window_name, window_df in evaluation_windows.items():
+        for loss in ["squared_error", "absolute_error"]:
+            for (model_a, column_a), (model_b, column_b) in combinations(model_columns.items(), 2):
+                result = diebold_mariano_test(
+                    window_df["actual_y_growth"],
+                    window_df[column_a],
+                    window_df[column_b],
+                    loss=loss,
+                    horizon=1,
+                )
+                result.update(
+                    {
+                        "evaluation_window": window_name,
+                        "model_a": model_a,
+                        "model_b": model_b,
+                    }
+                )
+                rows.append(result)
+
+    tests = pd.DataFrame(rows)
+    tests["p_value_holm"] = np.nan
+    for _, group_index in tests.groupby(["evaluation_window", "loss"]).groups.items():
+        tests.loc[group_index, "p_value_holm"] = holm_adjust_pvalues(
+            tests.loc[group_index, "p_value"]
+        )
+    tests["lower_point_loss"] = np.where(
+        tests["mean_loss_differential"] < 0,
+        tests["model_a"],
+        np.where(tests["mean_loss_differential"] > 0, tests["model_b"], "Tie"),
+    )
+    tests["conclusion_5pct"] = np.where(
+        tests["p_value_holm"] < 0.05,
+        "Reject equal accuracy after Holm correction",
+        "Do not reject equal accuracy after Holm correction",
+    )
+    return tests[
+        [
+            "evaluation_window",
+            "loss",
+            "model_a",
+            "model_b",
+            "mean_loss_a",
+            "mean_loss_b",
+            "mean_loss_differential",
+            "dm_statistic",
+            "p_value",
+            "p_value_holm",
+            "lower_point_loss",
+            "conclusion_5pct",
+            "horizon",
+            "n_forecasts",
+        ]
+    ]
 
 
 def smoothing_analysis(raw: pd.DataFrame, test_n: int = 20) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, str]]:
@@ -741,7 +884,10 @@ def fit_var_models(transformed: pd.DataFrame) -> tuple[dict, dict[str, str]]:
     return results, figure_paths
 
 
-def recursive_forecast_comparison(transformed: pd.DataFrame, test_n: int = 20) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+def recursive_forecast_comparison(
+    transformed: pd.DataFrame,
+    test_n: int = 20,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, str]:
     data = transformed.dropna(subset=["y_growth", "inflation", "d_rate_3m"])[
         ["inflation", "y_growth", "d_rate_3m"]
     ].copy()
@@ -799,6 +945,8 @@ def recursive_forecast_comparison(transformed: pd.DataFrame, test_n: int = 20) -
     ]
     save_table(fc_df.reset_index(), "forecast_model_predictions")
     save_table(metrics_df, "forecast_model_metrics")
+    dm_tests = forecast_comparison_tests(model_columns, evaluation_windows)
+    save_table(dm_tests, "forecast_dm_tests")
 
     fig, ax = plt.subplots(figsize=(9.5, 5.2), dpi=180)
     plot_data = pd.concat(
@@ -822,7 +970,7 @@ def recursive_forecast_comparison(transformed: pd.DataFrame, test_n: int = 20) -
     path = FIG_DIR / "figure_06_forecast_comparison.png"
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
-    return metrics_df, fc_df, str(path)
+    return metrics_df, fc_df, dm_tests, str(path)
 
 
 def post_1984_stationarity(transformed: pd.DataFrame) -> pd.DataFrame:
@@ -1055,6 +1203,8 @@ def make_report_markdown(results: dict) -> Path:
     ar_rmse = next(row["rmse"] for row in forecast_metrics if row["model"] == "AR(4)")
     stable_var_rmse = next(row["rmse"] for row in stability_metrics if row["model"] == "VAR")
     stable_ar_rmse = next(row["rmse"] for row in stability_metrics if row["model"] == "AR(4)")
+    dm_tests = results["forecast_dm_tests"]
+    dm_significant = sum(row["p_value_holm"] < 0.05 for row in dm_tests)
     cointegration = results["cointegration"]["conclusion"]
     main_spec = results["var"]["specifications"]["full_delta_rate"]
     main_lag = main_spec["chosen_lag"]
@@ -1077,6 +1227,7 @@ def make_report_markdown(results: dict) -> Path:
         f"The smoothing comparison selects {smoothing_best['model']} as the best model by out-of-sample RMSE for the last 20 quarters.",
         f"In the recursive forecast comparison, VAR RMSE is {var_rmse:.3f} and AR(4) RMSE is {ar_rmse:.3f}; the performance difference is modest.",
         f"The full holdout begins with the COVID-19 contraction. In the 2022Q1-2025Q1 stability window, VAR RMSE is {stable_var_rmse:.3f} and AR(4) RMSE is {stable_ar_rmse:.3f}; this sensitivity result is descriptive and uses only 13 forecasts.",
+        f"Pairwise Diebold-Mariano tests find {dm_significant} significant loss differences at 5% after Holm correction across 24 window-loss-model comparisons; the short windows have limited power.",
         f"Cointegration conclusion: {cointegration}",
         "",
         "## Analysis Coverage",
@@ -1086,8 +1237,9 @@ def make_report_markdown(results: dict) -> Path:
         "3. VAR ordering and recursive identification are discussed for both required orderings.",
         "4. VAR estimation includes Granger causality, IRFs, and FEVD for both orderings and both interest-rate specifications.",
         "5. Forecasting compares the selected VAR with AR(4), naive last-value, and historical-mean benchmarks for real GDP growth.",
-        "6. Cointegration between raw price index and real GDP is tested with Engle-Granger and Johansen methods.",
-        "7. VECM is conditional: it is not estimated unless cointegration is robust.",
+        "6. Pairwise Diebold-Mariano tests compare forecast accuracy under squared and absolute loss with Holm correction.",
+        "7. Cointegration between raw price index and real GDP is tested with Engle-Granger and Johansen methods.",
+        "8. VECM is conditional: it is not estimated unless cointegration is robust.",
         "",
         "## Methodological Notes",
         "",
@@ -1174,6 +1326,43 @@ def run_quality_review(results: dict) -> pd.DataFrame:
     else:
         add("Forecast comparison", "CHECK", "One or more forecast benchmarks are missing.")
 
+    dm_tests = pd.DataFrame(results.get("forecast_dm_tests", []))
+    expected_dm_columns = {
+        "evaluation_window",
+        "loss",
+        "model_a",
+        "model_b",
+        "p_value",
+        "p_value_holm",
+        "n_forecasts",
+    }
+    dm_values_valid = (
+        not dm_tests.empty
+        and expected_dm_columns.issubset(dm_tests.columns)
+        and len(dm_tests) == 24
+        and dm_tests[["p_value", "p_value_holm"]].apply(
+            lambda column: column.between(0, 1).all()
+        ).all()
+    )
+    if dm_values_valid:
+        add(
+            "Forecast accuracy inference",
+            "PASS",
+            "All 24 pairwise Diebold-Mariano comparisons have valid raw and Holm-adjusted p-values.",
+        )
+        if int(dm_tests["n_forecasts"].min()) < 30:
+            add(
+                "Forecast test power",
+                "CAUTION",
+                "The shortest Diebold-Mariano window has fewer than 30 forecasts; non-rejection is not evidence of equivalent accuracy.",
+            )
+    else:
+        add(
+            "Forecast accuracy inference",
+            "CHECK",
+            "Expected 24 valid Diebold-Mariano comparisons with Holm-adjusted p-values.",
+        )
+
     smoothing_models = {row["model"] for row in results["smoothing_metrics"]}
     if {"SES", "Holt", "Holt-Winters additive", "Naive last value"}.issubset(smoothing_models):
         add("Smoothing methods", "PASS", "Smoothing models and the naive benchmark are all estimated.")
@@ -1221,7 +1410,9 @@ def main() -> None:
     var_results, var_figures = fit_var_models(transformed)
     figure_paths.update(var_figures)
     ordering_results = ordering_comparison(var_results)
-    forecast_metrics, forecast_df, forecast_figure = recursive_forecast_comparison(transformed)
+    forecast_metrics, forecast_df, forecast_dm_tests, forecast_figure = recursive_forecast_comparison(
+        transformed
+    )
     figure_paths["forecast_model_comparison"] = forecast_figure
     cointegration_results, cointegration_figures = cointegration_analysis(raw)
     figure_paths.update(cointegration_figures)
@@ -1248,6 +1439,7 @@ def main() -> None:
         "var": var_results,
         "ordering_comparison": ordering_results.to_dict(orient="records"),
         "forecast_metrics": forecast_metrics.to_dict(orient="records"),
+        "forecast_dm_tests": forecast_dm_tests.to_dict(orient="records"),
         "cointegration": cointegration_results,
         "figures": figure_paths,
         "warnings": {
